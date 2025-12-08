@@ -1,23 +1,30 @@
+import UserModel from "./model.js";
 import { v4 as uuidv4 } from "uuid";
-export default function UsersDao(db) {
-  let { users } = db;
-  const createUser = (user) => {
+
+export default function UsersDao() {
+
+  // CREATE
+  const createUser = async (user) => {
     const newUser = { ...user, _id: uuidv4() };
-    users = [...users, newUser];
-    return newUser;
+    return UserModel.create(newUser);
   };
-  const findAllUsers = () => users;
-  const findUserById = (userId) => users.find((user) => user._id === userId);
-  const findUserByUsername = (username) =>
-    users.find((user) => user.username === username);
-  const findUserByCredentials = (username, password) =>
-    users.find(
-      (user) => user.username === username && user.password === password
-    );
-  const updateUser = (userId, user) =>
-    (users = users.map((u) => (u._id === userId ? user : u)));
-  const deleteUser = (userId) =>
-    (users = users.filter((u) => u._id !== userId));
+
+  // READ
+  const findAllUsers = async () => UserModel.find();
+  const findUserById = async (userId) => UserModel.findById(userId);
+  const findUserByUsername = async (username) =>
+    UserModel.findOne({ username });
+  const findUserByCredentials = async (username, password) =>
+    UserModel.findOne({ username, password });
+
+  // UPDATE
+  const updateUser = async (userId, updates) =>
+    UserModel.updateOne({ _id: userId }, { $set: updates });
+
+  // DELETE
+  const deleteUser = async (userId) =>
+    UserModel.deleteOne({ _id: userId });
+
   return {
     createUser,
     findAllUsers,

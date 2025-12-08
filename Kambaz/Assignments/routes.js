@@ -1,37 +1,35 @@
 import AssignmentsDao from "./dao.js";
 
-export default function AssignmentsRoutes(app, db) {
-  const dao = AssignmentsDao(db);
-  const findAssignmentsForCourse = (req, res) => {
+export default function AssignmentsRoutes(app) {
+  const dao = AssignmentsDao();
+
+  // Get all assignments for a course
+  app.get("/api/courses/:courseId/assignments", async (req, res) => {
     const { courseId } = req.params;
-    const assignments = dao.findAssignmentsForCourse(courseId);
+    const assignments = await dao.findAssignmentsForCourse(courseId);
     res.json(assignments);
-  };
-  app.get("/api/courses/:courseId/assignments", findAssignmentsForCourse);
+  });
 
-  const createAssignmentForCourse = (req, res) => {
+  // Create assignment for a course
+  app.post("/api/courses/:courseId/assignments", async (req, res) => {
     const { courseId } = req.params;
-    const assignment = {
-      ...req.body,
-      course: courseId,
-    };
-    const newAssignment = dao.createAssignment(assignment);
-    res.send(newAssignment);
-  };
-  app.post("/api/courses/:courseId/assignments", createAssignmentForCourse);
+    const assignment = { ...req.body, course: courseId };
+    const newAssignment = await dao.createAssignment(assignment);
+    res.json(newAssignment);
+  });
 
-  const deleteAssignment = (req, res) => {
+  // Delete assignment
+  app.delete("/api/assignments/:assignmentId", async (req, res) => {
     const { assignmentId } = req.params;
-    const status = dao.deleteAssignment(assignmentId);
-    res.send(status);
-  };
-  app.delete("/api/assignments/:assignmentId", deleteAssignment);
+    const result = await dao.deleteAssignment(assignmentId);
+    res.json(result);
+  });
 
-  const updateAssignment = async (req, res) => {
+  // Update assignment
+  app.put("/api/assignments/:assignmentId", async (req, res) => {
     const { assignmentId } = req.params;
-    const assignmentUpdates = req.body;
-    const status = await dao.updateAssignment(assignmentId, assignmentUpdates);
-    res.send(status);
-  };
-  app.put("/api/assignments/:assignmentId", updateAssignment);
+    const updates = req.body;
+    const result = await dao.updateAssignment(assignmentId, updates);
+    res.json(result);
+  });
 }
